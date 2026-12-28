@@ -1,11 +1,13 @@
 # MELVOX
 
+**Current version:** 1.1.0
+
 <p>
   <strong>MELVOX</strong> is a premium, dark-mode audio conversion platform built on Streamlit.
   It is designed as an evolving product foundation for secure, scalable, and accessible media workflows.
 </p>
 
-> MELVOX is in active development. The current release provides local file and YouTube-link to MP3 conversion; the architecture is intended to grow toward broader format support, processing queues, user accounts, and a production-grade API.
+> MELVOX is in active development. Version 1.1.0 provides local file and YouTube-link to MP3 conversion; the architecture is intended to grow toward broader format support, processing queues, user accounts, and a production-grade API.
 
 ---
 

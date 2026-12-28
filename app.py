@@ -12,6 +12,7 @@ import yt_dlp
 
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 QUALITIES = [128, 192, 256, 320]
+APP_VERSION = "1.1.0"
 YOUTUBE_HOSTS = {
     "youtube.com", "www.youtube.com", "m.youtube.com",
     "music.youtube.com", "youtu.be", "www.youtu.be",
@@ -147,7 +148,7 @@ def convert_youtube(url, quality):
 
 
 st.set_page_config(
-    page_title="MELVOX",
+    page_title=f"MELVOX {APP_VERSION}",
     page_icon="assets/favicon.svg",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -244,7 +245,7 @@ button[data-baseweb="tab"] { height:42px!important; border-radius:8px!important;
 st.markdown(f"""
 <div class="nav">
   <div class="brand"><img class="brand-logo" src="data:image/svg+xml;base64,{logo_uri}" alt="MELVOX"></div>
-  <div class="nav-status"><span class="status-dot"></span>Premium converter</div>
+  <div class="nav-status"><span class="status-dot"></span>Premium converter · v{APP_VERSION}</div>
 </div>
 <div class="hero">
   <div class="eyebrow">YOUR PERSONAL AUDIO STUDIO</div>

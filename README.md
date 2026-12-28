@@ -289,10 +289,23 @@ Before submitting changes:
 
 ## License
 
-Add a repository license before distributing MELVOX publicly. A license has not been specified in the current project files.
+MELVOX is licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+
+Apache-2.0 permits broad use, modification, and distribution, including in
+commercial and portfolio projects, subject to the license terms. It also
+provides an express patent license from contributors and terminates that patent
+license under the circumstances described in the license, including patent
+litigation that challenges the licensed work.
+
+Contributors and adopters should retain applicable copyright, patent,
+trademark, and attribution notices. Apache-2.0 does not transfer ownership of
+the MELVOX name or trademarks and does not guarantee that every contributor's
+patent or trademark rights are available for use.
 
 ---
 
 ## Project status
 
-MELVOX is an active, evolving project. APIs, storage models, deployment approaches, and UI structure may change as the platform matures.
+MELVOX is an active, evolving project. APIs, storage models, deployment
+approaches, and UI structure may change as the platform matures.
+

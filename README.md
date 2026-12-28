@@ -3,6 +3,14 @@
 MELVOX is a premium dark-mode Streamlit app for converting permitted media files
 and YouTube links to MP3 using native FFmpeg and yt-dlp.
 
+## Visual identity
+
+The MELVOX logo, mark, and favicon are stored in `assets/`:
+
+- `assets/melvox-logo.svg` — full logo used in the navigation
+- `assets/melvox-mark.svg` — standalone mark
+- `assets/favicon.svg` — browser/tab favicon
+
 ## Run locally
 
 Install FFmpeg and ensure `ffmpeg` is available on `PATH`, then:

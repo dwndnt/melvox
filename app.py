@@ -2,6 +2,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import base64
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -147,10 +148,15 @@ def convert_youtube(url, quality):
 
 st.set_page_config(
     page_title="MELVOX",
-    page_icon="M",
+    page_icon="assets/favicon.svg",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+logo_path = Path(__file__).with_name("assets") / "melvox-logo.svg"
+logo_uri = ""
+if logo_path.is_file():
+    logo_uri = base64.b64encode(logo_path.read_bytes()).decode("ascii")
 
 st.markdown("""
 <style>
@@ -176,12 +182,7 @@ html, body, [class*="css"] { font-family: "DM Sans", sans-serif; }
   height: 64px; display:flex; align-items:center; justify-content:space-between;
   border-bottom: 1px solid var(--line); margin-bottom: 46px;
 }
-.brand { display:flex; align-items:center; gap:11px; font:800 18px "Manrope"; letter-spacing:.12em; }
-.brand-mark {
-  width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
-  background:linear-gradient(135deg,#9f7aea,#50d2e4); color:#090b12;
-  box-shadow:0 0 28px rgba(139,92,246,.28); font-size:18px;
-}
+.brand-logo { height:46px; width:auto; display:block; }
 .nav-status { color:#aeb5c5; font-size:12px; border:1px solid var(--line); border-radius:99px; padding:8px 12px; }
 .status-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#63dfa3; margin-right:7px; box-shadow:0 0 9px #63dfa3; }
 .hero { text-align:center; max-width:740px; margin:0 auto 38px; }
@@ -191,11 +192,11 @@ html, body, [class*="css"] { font-family: "DM Sans", sans-serif; }
 }
 .gradient-text { background:linear-gradient(90deg,#a990ff 10%,#67d9e8); -webkit-background-clip:text; color:transparent; }
 .hero p { color:var(--muted); line-height:1.7; max-width:590px; margin:auto; font-size:15px; }
-.workspace {
-  border:1px solid var(--line); border-radius:24px;
-  background:linear-gradient(145deg,rgba(24,27,40,.94),rgba(13,15,24,.94));
-  box-shadow:0 30px 100px rgba(0,0,0,.38); padding:24px;
-  backdrop-filter:blur(18px);
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border:1px solid var(--line)!important; border-radius:24px!important;
+  background:linear-gradient(145deg,rgba(24,27,40,.94),rgba(13,15,24,.94))!important;
+  box-shadow:0 30px 100px rgba(0,0,0,.38)!important; padding:24px!important;
+  backdrop-filter:blur(18px)!important;
 }
 .section-label { color:#8f96a8; font-size:10px; letter-spacing:.18em; font-weight:700; margin-bottom:8px; }
 div[data-baseweb="tab-list"] {
@@ -233,16 +234,16 @@ button[data-baseweb="tab"] { height:42px!important; border-radius:8px!important;
   .block-container { padding:1rem 1rem 2rem; }
   .nav { margin-bottom:32px; }
   .hero h1 { font-size:42px; }
-  .workspace { padding:15px; border-radius:18px; }
+  [data-testid="stVerticalBlockBorderWrapper"] { padding:15px!important; border-radius:18px!important; }
   .feature-row { grid-template-columns:1fr; }
   .footer { flex-direction:column; gap:8px; }
 }
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""
+st.markdown(f"""
 <div class="nav">
-  <div class="brand"><span class="brand-mark">M</span>MELVOX</div>
+  <div class="brand"><img class="brand-logo" src="data:image/svg+xml;base64,{logo_uri}" alt="MELVOX"></div>
   <div class="nav-status"><span class="status-dot"></span>Premium converter</div>
 </div>
 <div class="hero">
@@ -252,51 +253,49 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown('<div class="workspace">', unsafe_allow_html=True)
+with st.container(border=True):
+    quality = st.selectbox("MP3 quality", QUALITIES, index=1, format_func=lambda value: f"{value} kbps")
+    source_tab, url_tab = st.tabs(["↥  Upload file", "↗  YouTube URL"])
 
-quality = st.selectbox("MP3 quality", QUALITIES, index=1, format_func=lambda value: f"{value} kbps")
-source_tab, url_tab = st.tabs(["↥  Upload file", "↗  YouTube URL"])
+    with source_tab:
+        uploaded_file = st.file_uploader(
+            "Choose an audio or video file",
+            type=["mp3", "wav", "m4a", "aac", "flac", "ogg", "opus", "mp4", "webm", "mov", "mkv", "avi"],
+            label_visibility="collapsed",
+        )
+        if uploaded_file is not None:
+            if uploaded_file.size > MAX_UPLOAD_BYTES:
+                st.error("File is larger than the 200 MB limit.")
+            else:
+                st.caption(f"{uploaded_file.name} · {uploaded_file.size / 1024 / 1024:.1f} MB")
+                if st.button("Convert to MP3", type="primary", use_container_width=True):
+                    try:
+                        with st.spinner("Converting on the server…"):
+                            data, filename = convert_upload(uploaded_file, quality)
+                        st.success("Your MP3 is ready.")
+                        st.download_button("Download MP3", data=data, file_name=filename, mime="audio/mpeg", use_container_width=True)
+                    except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+                        st.error(f"Conversion failed: {exc}")
 
-with source_tab:
-    uploaded_file = st.file_uploader(
-        "Choose an audio or video file",
-        type=["mp3", "wav", "m4a", "aac", "flac", "ogg", "opus", "mp4", "webm", "mov", "mkv", "avi"],
-        label_visibility="collapsed",
-    )
-    if uploaded_file is not None:
-        if uploaded_file.size > MAX_UPLOAD_BYTES:
-            st.error("File is larger than the 200 MB limit.")
-        else:
-            st.caption(f"{uploaded_file.name} · {uploaded_file.size / 1024 / 1024:.1f} MB")
-            if st.button("Convert to MP3", type="primary", use_container_width=True):
+    with url_tab:
+        url = st.text_input("YouTube URL", placeholder="https://youtube.com/watch?v=...")
+        if st.button("Convert URL to MP3", type="primary", use_container_width=True):
+            if not url.strip():
+                st.error("Please enter a YouTube URL.")
+            else:
                 try:
-                    with st.spinner("Converting on the server…"):
-                        data, filename = convert_upload(uploaded_file, quality)
+                    with st.spinner("Fetching and converting…"):
+                        data, filename = convert_youtube(url.strip(), quality)
                     st.success("Your MP3 is ready.")
                     st.download_button("Download MP3", data=data, file_name=filename, mime="audio/mpeg", use_container_width=True)
-                except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+                except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired, yt_dlp.utils.DownloadError) as exc:
                     st.error(f"Conversion failed: {exc}")
-
-with url_tab:
-    url = st.text_input("YouTube URL", placeholder="https://youtube.com/watch?v=...")
-    if st.button("Convert URL to MP3", type="primary", use_container_width=True):
-        if not url.strip():
-            st.error("Please enter a YouTube URL.")
-        else:
-            try:
-                with st.spinner("Fetching and converting…"):
-                    data, filename = convert_youtube(url.strip(), quality)
-                st.success("Your MP3 is ready.")
-                st.download_button("Download MP3", data=data, file_name=filename, mime="audio/mpeg", use_container_width=True)
-            except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired, yt_dlp.utils.DownloadError) as exc:
-                st.error(f"Conversion failed: {exc}")
 
 st.markdown("""
 <div class="feature-row">
   <div class="feature"><div class="feature-icon">✦</div><strong>Premium quality</strong><span>Choose the bitrate that fits your listening experience.</span></div>
   <div class="feature"><div class="feature-icon">⌁</div><strong>Fast processing</strong><span>Native FFmpeg conversion with a clean, focused workflow.</span></div>
   <div class="feature"><div class="feature-icon">◈</div><strong>Privacy-minded</strong><span>Temporary files are removed after processing.</span></div>
-</div>
 </div>
 """, unsafe_allow_html=True)
 

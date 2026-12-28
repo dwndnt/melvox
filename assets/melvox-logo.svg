@@ -1,0 +1,23 @@
+<svg width="260" height="64" viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mark" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A98AFF"/>
+      <stop offset=".52" stop-color="#7E70F7"/>
+      <stop offset="1" stop-color="#52D7E6"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="17" fill="#11131D" stroke="url(#mark)" stroke-width="1.5"/>
+  <rect x="4" y="4" width="56" height="56" rx="17" fill="url(#mark)" fill-opacity=".08"/>
+  <g filter="url(#glow)" stroke="url(#mark)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 34V28"/>
+    <path d="M22 40V22"/>
+    <path d="M29 47V15"/>
+    <path d="M36 40V22"/>
+    <path d="M43 34V28"/>
+  </g>
+  <text x="76" y="42" fill="#F7F8FC" font-family="Manrope,Arial,sans-serif" font-size="31" font-weight="800" letter-spacing="5">MELVOX</text>
+</svg>
